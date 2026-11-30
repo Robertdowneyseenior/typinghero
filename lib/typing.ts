@@ -1,18 +1,18 @@
 import { EN, HI, IN, hk, pick } from './data';
-import { adBreak, AD_SLOT } from './ads';
+import { adBreak, adSlot, fillAds } from './ads';
 
 const ROWS = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
 const SHF = '~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:"ZXCVBNM<>?';
 const BASE = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./";
 
-export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' | 'hi' }) {
+export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' | 'hi'; mode?: string; n?: number }) {
   root.innerHTML = `<div class="bar" data-r="opts"></div>
   <div data-r="run"><div class="hud" data-r="live"></div><div class="words" data-r="words"></div>
   <div data-r="hi" hidden><div class="hbuf" data-r="hbuf"></div><div class="kb" data-r="kb"></div></div></div>
   <div class="res" data-r="res" hidden></div>
   <p class="hint">Start typing to begin · <b>Tab</b> to restart</p>`;
   const r = (n: string) => root.querySelector(`[data-r="${n}"]`) as HTMLElement;
-  const S = { lang: o.lang || 'en', mode: 'time', n: 30 };
+  const S = { lang: o.lang || 'en', mode: o.mode || 'time', n: o.n || 30 };
   let T: any, kbDone = false;
   const hi = () => S.lang === 'hi';
   const W = (i: number) => root.querySelector('#w' + i) as HTMLElement;
@@ -21,7 +21,8 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
     const g: any[] = [];
     if (o.india) g.push([['lang', 'en', 'English', S.lang === 'en'], ['lang', 'hi', 'हिन्दी', S.lang === 'hi']]);
     g.push([['mode', 'time', 'time', S.mode === 'time'], ['mode', 'words', 'words', S.mode === 'words']]);
-    g.push((S.mode === 'time' ? [15, 30, 60, 120] : [10, 25, 50]).map((n) => ['n', n, n, S.n == n]));
+    const ns = S.mode === 'time' ? [15, 30, 60, 120] : [10, 25, 50]; if (!ns.includes(S.n)) { ns.push(S.n); ns.sort((a, b) => a - b); }
+    g.push(ns.map((n) => ['n', n, n >= 60 && S.mode === 'time' ? (n % 60 ? n : n / 60 + 'm') : n, S.n == n]));
     r('opts').innerHTML = g.map((x) => x.map(([k, v, l, on]) => `<button data-k="${k}" data-v="${v}" class="${on ? 'on' : ''}">${l}</button>`).join('')).join('<span class="sep"></span>');
   }
   r('opts').onclick = (e) => {
@@ -32,7 +33,7 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
   };
   function reset() {
     clearInterval(T && T.iv); opts();
-    const L = hi() ? HI : EN, cnt = S.mode === 'time' ? 160 : S.n, w: string[] = [];
+    const L = hi() ? HI : EN, cnt = S.mode === 'time' ? Math.max(160, S.n * 3) : S.n, w: string[] = [];
     while (w.length < cnt) { const x = pick(L); if (x !== w[w.length - 1]) w.push(x); }
     T = { words: w, typed: [''], wi: 0, start: 0, keys: 0, good: 0, iv: 0, done: false };
     const c = r('words'); c.className = 'words' + (hi() ? ' hi' : '');
@@ -91,13 +92,13 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
     r('run').hidden = true; const res = r('res'); res.hidden = false;
     res.innerHTML = `<div class="big"><b>${wpm}</b><span>wpm</span></div>
     <div class="stats"><div>accuracy<b>${acc}%</b></div><div>raw<b>${raw}</b></div><div>words<b>${ok}/${done}</b></div><div>time<b>${Math.round(secs)}s</b></div></div>
-    <div class="row"><button class="btn pri" data-a="again">Next test</button><button class="btn" data-a="copy">Copy result</button></div>${AD_SLOT}`;
+    <div class="row"><button class="btn pri" data-a="again">Next test</button><button class="btn" data-a="copy">Copy result</button></div>${adSlot()}`;
     (res.querySelector('[data-a=again]') as HTMLElement).onclick = reset;
     (res.querySelector('[data-a=copy]') as HTMLElement).onclick = async (ev) => {
       const b = ev.target as HTMLElement;
       try { await navigator.clipboard.writeText(`I typed ${wpm} wpm with ${acc}% accuracy on TypingHero`); b.textContent = 'Copied'; } catch { b.textContent = 'Copy blocked'; }
     };
-    adBreak('typing-test-complete');
+    fillAds(res); adBreak('typing-test-complete');
   }
   function kbBuild() {
     if (kbDone) return; kbDone = true;

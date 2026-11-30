@@ -1,5 +1,5 @@
 import { EN, HI, hk, pick } from './data';
-import { adBreak, AD_SLOT } from './ads';
+import { adBreak, adSlot, fillAds } from './ads';
 
 export function initShooter(root: HTMLElement, o: { india: boolean }) {
   root.innerHTML = `<div class="bar" data-r="opts"${o.india ? '' : ' hidden'}></div>
@@ -47,8 +47,8 @@ export function initShooter(root: HTMLElement, o: { india: boolean }) {
     if (G.lives <= 0) {
       G.run = false;
       const acc = Math.round((100 * (G.keys - G.miss)) / Math.max(1, G.keys));
-      overlay(`<div><h2>${G.score}</h2><p>Level ${G.lvl} · ${G.kills} words · ${acc}% accuracy</p><button class="btn pri">Play again</button>${AD_SLOT}</div>`);
-      adBreak('shooter-game-over'); return;
+      overlay(`<div><h2>${G.score}</h2><p>Level ${G.lvl} · ${G.kills} words · ${acc}% accuracy</p><button class="btn pri">Play again</button>${adSlot()}</div>`);
+      fillAds(r('ov')); adBreak('shooter-game-over'); return;
     }
     raf = requestAnimationFrame(loop);
   }

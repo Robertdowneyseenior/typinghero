@@ -74,3 +74,6 @@ textarea{width:100%;min-height:170px;margin:12px 0;border-radius:12px;border:1.5
 footer.foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--panel);display:flex;flex-wrap:wrap;gap:10px 18px;color:var(--dim);font-size:14px}
 footer.foot a{text-decoration:none}
 @media(max-width:600px){nav.main{margin-left:0;width:100%}}
+.adwrap{margin-top:40px;min-height:100px}.adlbl{display:block;font-size:11px;color:var(--dim);margin-bottom:4px}
+.ov .adwrap{width:min(336px,84vw);margin:28px auto 0}
+.seo ul{padding-left:1.2em}

@@ -10,7 +10,7 @@ export default function Page() {
         <h1 style={{ textAlign: 'left' }}>Privacy policy</h1>
         <p>TypingHero does not require an account. Your typing results stay in your browser unless you choose to share them.</p>
         <h2>Advertising and cookies</h2>
-        <p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your visits to this and other websites. You can opt out of personalised advertising at Google Ads Settings (adssettings.google.com). Visitors in regions that require consent are asked before personalised ads are shown.</p>
+        <p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your visits to this and other websites. You can opt out of personalised advertising at Google Ads Settings (adssettings.google.com). Visitors in the European Economic Area, the UK and Switzerland are asked for consent through a Google-certified consent message before personalised ads are shown. Learn how Google uses data at policies.google.com/technologies/partner-sites.</p>
         <h2>Analytics</h2>
         <p>We may collect anonymous usage data, such as pages visited and country, to improve the site.</p>
         <h2>Contact</h2>

@@ -1,5 +1,5 @@
 import { EXAMS, P_EN, P_HI, hk, esc } from './data';
-import { adBreak, AD_SLOT } from './ads';
+import { adBreak, adSlot, fillAds } from './ads';
 
 export function initExam(root: HTMLElement, o: { exam: string; lang?: 'en' | 'hi' }) {
   const ex = EXAMS.find((e) => e.slug === o.exam) || EXAMS[0];
@@ -48,8 +48,8 @@ export function initExam(root: HTMLElement, o: { exam: string; lang?: 'en' | 'hi
     const res = r('res'); res.hidden = false;
     res.innerHTML = `<p><span class="badge ${pass ? 'p' : 'f'}">${pass ? 'Qualified' : 'Not yet'}</span></p>
     <div class="stats"><div>gross speed<b>${gross} wpm</b></div><div>net speed<b>${net} wpm</b></div><div>required<b>${req()} wpm</b></div><div>errors<b>${wrong.length} (${ep.toFixed(1)}%)</b></div><div>words typed<b>${typed.length}</b></div><div>time used<b>${fmt(secs)}</b></div></div>
-    ${wrong.length ? `<p class="wrong">Mistakes: ${wrong.slice(0, 12).map(([a, b]) => `<s>${esc(a)}</s> → ${esc(b)}`).join(' · ')}</p>` : ''}${AD_SLOT}`;
-    adBreak('exam-complete');
+    ${wrong.length ? `<p class="wrong">Mistakes: ${wrong.slice(0, 12).map(([a, b]) => `<s>${esc(a)}</s> → ${esc(b)}`).join(' · ')}</p>` : ''}${adSlot()}`;
+    fillAds(res); adBreak('exam-complete');
   }
   r('sub').onclick = submit; r('re').onclick = reset;
   reset();
