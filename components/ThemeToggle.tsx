@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { track } from '@/lib/track';
 
 export default function ThemeToggle() {
   const [dark, setDark] = useState<boolean | null>(null);
@@ -11,7 +12,7 @@ export default function ThemeToggle() {
     const next = dark ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('th-theme', next); } catch {}
-    setDark(!dark);
+    setDark(!dark); track('theme_change', { theme: next });
   };
   return (
     <button className="theme" onClick={flip} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>

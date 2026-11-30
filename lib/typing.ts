@@ -1,5 +1,6 @@
 import { EN, HI, IN, hk, pick } from './data';
 import { adBreak, adSlot, fillAds } from './ads';
+import { track } from './track';
 
 const ROWS = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
 const SHF = '~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:"ZXCVBNM<>?';
@@ -61,7 +62,7 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
   }
   function hbuf() { if (!hi()) return; r('hbuf').textContent = T.typed[T.wi] || ''; kbHint(); }
   function live() { r('live').textContent = S.mode === 'time' ? String(T.start ? Math.max(0, Math.ceil(S.n - (Date.now() - T.start) / 1e3)) : S.n) : `${Math.min(T.wi, S.n)}/${S.n}`; }
-  function begin() { if (T.start) return; T.start = Date.now(); T.iv = setInterval(() => { live(); if (S.mode === 'time' && Date.now() - T.start >= S.n * 1e3) finish(); }, 100); }
+  function begin() { if (T.start) return; T.start = Date.now(); track('test_start', { lang: S.lang, mode: S.mode, length: S.n, edition: o.india ? 'india' : 'global' }); T.iv = setInterval(() => { live(); if (S.mode === 'time' && Date.now() - T.start >= S.n * 1e3) finish(); }, 100); }
   function key(e: KeyboardEvent) {
     if (T.done) return; const k = e.key;
     if (k === 'Backspace') {
@@ -96,8 +97,9 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
     (res.querySelector('[data-a=again]') as HTMLElement).onclick = reset;
     (res.querySelector('[data-a=copy]') as HTMLElement).onclick = async (ev) => {
       const b = ev.target as HTMLElement;
-      try { await navigator.clipboard.writeText(`I typed ${wpm} wpm with ${acc}% accuracy on TypingHero`); b.textContent = 'Copied'; } catch { b.textContent = 'Copy blocked'; }
+      try { await navigator.clipboard.writeText(`I typed ${wpm} wpm with ${acc}% accuracy on TypingHero`); b.textContent = 'Copied'; track('result_copied', { wpm }); } catch { b.textContent = 'Copy blocked'; }
     };
+    track('test_complete', { lang: S.lang, mode: S.mode, length: S.n, edition: o.india ? 'india' : 'global', wpm, accuracy: acc, raw });
     fillAds(res); adBreak('typing-test-complete');
   }
   function kbBuild() {

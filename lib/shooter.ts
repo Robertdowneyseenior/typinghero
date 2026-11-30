@@ -1,5 +1,6 @@
 import { EN, HI, hk, pick } from './data';
 import { adBreak, adSlot, fillAds } from './ads';
+import { track } from './track';
 
 export function initShooter(root: HTMLElement, o: { india: boolean }) {
   root.innerHTML = `<div class="bar" data-r="opts"${o.india ? '' : ' hidden'}></div>
@@ -20,8 +21,10 @@ export function initShooter(root: HTMLElement, o: { india: boolean }) {
     r('opts').innerHTML = [['en', 'English'], ['hi', 'हिन्दी']].map(([v, l]) => `<button data-v="${v}" class="${lang === v ? 'on' : ''}">${l}</button>`).join('');
   }
   r('opts').onclick = (e: any) => { const b = e.target.closest('button'); if (!b) return; b.blur(); lang = b.dataset.v; opts(); if (G) G.run = false; G = null; idle(); };
-  const css = (v: string) => getComputedStyle(root).getPropertyValue(v).trim();
-  const font = () => (lang === 'hi' ? '600 20px "Noto Sans Devanagari",sans-serif' : '600 18px "JetBrains Mono",monospace');
+  // Resolve theme colours (light-dark() vars) to real rgb values the canvas understands.
+  const probe = document.createElement('span'); probe.style.display = 'none'; root.appendChild(probe);
+  const css = (v: string) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+  const font = () => (lang === 'hi' ? '700 22px "Noto Sans Devanagari",sans-serif' : '700 20px "JetBrains Mono",monospace');
   function overlay(html: string) {
     const ov = r('ov'); ov.hidden = !html; ov.innerHTML = html || '';
     const b = ov.querySelector('button') as HTMLElement; if (b) b.onclick = start;
@@ -29,7 +32,7 @@ export function initShooter(root: HTMLElement, o: { india: boolean }) {
   function idle() { opts(); size(); overlay(`<div><h2>${title}</h2><p>Type the falling words before they land. Three lives.</p><button class="btn pri">Start</button></div>`); }
   function start() {
     G = { words: [], buf: '', tgt: null, score: 0, lives: 3, lvl: 1, kills: 0, next: 0, parts: [], beam: null, flash: 0, run: true, keys: 0, miss: 0, last: performance.now() };
-    overlay(''); raf = requestAnimationFrame(loop);
+    overlay(''); raf = requestAnimationFrame(loop); track('shooter_start', { lang, edition: o.india ? 'india' : 'global' });
   }
   function spawn() {
     const pool = lang === 'hi' ? HI : EN.filter((w) => w.length > 2 && w.length < 9); let t: string, n = 0;
@@ -48,12 +51,13 @@ export function initShooter(root: HTMLElement, o: { india: boolean }) {
       G.run = false;
       const acc = Math.round((100 * (G.keys - G.miss)) / Math.max(1, G.keys));
       overlay(`<div><h2>${G.score}</h2><p>Level ${G.lvl} · ${G.kills} words · ${acc}% accuracy</p><button class="btn pri">Play again</button>${adSlot()}</div>`);
+      track('shooter_over', { lang, edition: o.india ? 'india' : 'global', score: G.score, level: G.lvl, words: G.kills, accuracy: acc });
       fillAds(r('ov')); adBreak('shooter-game-over'); return;
     }
     raf = requestAnimationFrame(loop);
   }
   function draw() {
-    const ink = css('--ink'), acc = css('--acc'), dim = css('--dim'), err = css('--err');
+    const ink = css('--ink'), acc = css('--acc'), dim = css('--dim'), err = css('--err'), bg = css('--bg');
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = dim;
     for (const s of stars) { ctx.globalAlpha = 0.5; ctx.fillRect(s[0], (s[1] + (G ? (performance.now() / 40) * s[2] : 0)) % H, s[2], s[2]); }
     ctx.globalAlpha = 1; if (!G) return;
@@ -63,7 +67,8 @@ export function initShooter(root: HTMLElement, o: { india: boolean }) {
     ctx.font = font(); ctx.textBaseline = 'middle';
     for (const w of G.words) {
       const on = w === G.tgt;
-      if (on) { ctx.fillStyle = css('--bg'); ctx.beginPath(); ctx.roundRect(w.x - 8, w.y - 17, w.w + 16, 34, 8); ctx.fill(); ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.stroke(); }
+      if (on) { ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(w.x - 8, w.y - 17, w.w + 16, 34, 8); ctx.fill(); ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.stroke(); }
+      if (!on) { ctx.fillStyle = bg; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.roundRect(w.x - 6, w.y - 15, w.w + 12, 30, 7); ctx.fill(); ctx.globalAlpha = 1; }
       ctx.fillStyle = ink; ctx.fillText(w.t, w.x, w.y);
       if (on && G.buf) { ctx.fillStyle = acc; ctx.fillRect(w.x, w.y + 12, (w.w * [...G.buf].length) / [...w.t].length, 3); }
     }
