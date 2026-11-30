@@ -89,3 +89,4 @@ footer.foot a{text-decoration:none}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .theme{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--dim)}
 .theme:hover{color:var(--ink);background:var(--panel)}
+[hidden]{display:none!important}
