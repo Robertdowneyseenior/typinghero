@@ -3,6 +3,7 @@ import './globals.css';
 import { SITE } from '@/lib/data';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import TimeTracker from '@/components/TimeTracker';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Analytics />
+        <TimeTracker />
         <SpeedInsights />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
           { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url },
