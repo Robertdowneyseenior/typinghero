@@ -2,7 +2,7 @@ import Shell, { Seo } from '@/components/Shell';
 import Game from '@/components/Game';
 
 export const metadata = {
-  title: { absolute: 'Typing Speed Test – Check Your WPM Free | TypingBlitz' },
+  title: { absolute: 'Typing Speed Test – Check Your WPM Free | TypingHero' },
   description: 'Take a free typing speed test. See your words per minute and accuracy in 15, 30, 60 or 120 seconds. Clean, fast, no sign-up.',
   alternates: { canonical: '/', languages: { en: '/', 'en-IN': '/in', 'x-default': '/' } },
 };

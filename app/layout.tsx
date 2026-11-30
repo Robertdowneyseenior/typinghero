@@ -4,7 +4,7 @@ import { SITE } from '@/lib/data';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: 'TypingBlitz – Free Typing Speed Test & Typing Games', template: '%s | TypingBlitz' },
+  title: { default: 'TypingHero – Free Typing Speed Test & Typing Games', template: '%s | TypingHero' },
   description: 'Test your typing speed in WPM, practise with typing games and track accuracy. Free, fast, no sign-up.',
   applicationName: SITE.name,
   openGraph: { siteName: SITE.name, type: 'website' },

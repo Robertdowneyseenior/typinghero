@@ -8,7 +8,7 @@ export default function Page() {
     <Shell>
       <section className="seo" style={{ marginTop: 0 }}>
         <h1 style={{ textAlign: 'left' }}>Privacy policy</h1>
-        <p>TypingBlitz does not require an account. Your typing results stay in your browser unless you choose to share them.</p>
+        <p>TypingHero does not require an account. Your typing results stay in your browser unless you choose to share them.</p>
         <h2>Advertising and cookies</h2>
         <p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your visits to this and other websites. You can opt out of personalised advertising at Google Ads Settings (adssettings.google.com). Visitors in regions that require consent are asked before personalised ads are shown.</p>
         <h2>Analytics</h2>

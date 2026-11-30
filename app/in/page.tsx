@@ -2,7 +2,7 @@ import Shell, { Seo } from '@/components/Shell';
 import Game from '@/components/Game';
 
 export const metadata = {
-  title: { absolute: 'Typing Test in Hindi & English – Free Online Typing Speed Test | TypingBlitz' },
+  title: { absolute: 'Typing Test in Hindi & English – Free Online Typing Speed Test | TypingHero' },
   description: 'Free online typing test in English and Hindi (InScript). Check WPM and accuracy, practise for SSC, RRB and other government typing tests.',
   alternates: { canonical: '/in', languages: { en: '/', 'en-IN': '/in', 'x-default': '/' } },
 };

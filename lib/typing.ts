@@ -95,7 +95,7 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
     (res.querySelector('[data-a=again]') as HTMLElement).onclick = reset;
     (res.querySelector('[data-a=copy]') as HTMLElement).onclick = async (ev) => {
       const b = ev.target as HTMLElement;
-      try { await navigator.clipboard.writeText(`I typed ${wpm} wpm with ${acc}% accuracy on TypingBlitz`); b.textContent = 'Copied'; } catch { b.textContent = 'Copy blocked'; }
+      try { await navigator.clipboard.writeText(`I typed ${wpm} wpm with ${acc}% accuracy on TypingHero`); b.textContent = 'Copied'; } catch { b.textContent = 'Copy blocked'; }
     };
     adBreak('typing-test-complete');
   }

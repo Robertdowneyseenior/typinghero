@@ -1,5 +1,5 @@
 {
-  "name": "typingblitz",
+  "name": "typinghero",
   "private": true,
   "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
   "dependencies": { "next": "16.4.6", "react": "latest", "react-dom": "latest" },

@@ -20,13 +20,13 @@ export default function Shell({ india, children }: { india?: boolean; children: 
   return (
     <div className={'wrap' + (india ? ' india' : '')}>
       <header className="top">
-        <Link href={india ? '/in' : '/'} className="brand" aria-label="TypingBlitz home"><Logo /><span>Typing<b>Blitz</b></span></Link>
+        <Link href={india ? '/in' : '/'} className="brand" aria-label="TypingHero home"><Logo /><span>Typing<b>Hero</b></span></Link>
         {india && <span className="chip-r">India</span>}
         <Nav links={links} />
       </header>
       <main>{children}</main>
       <footer className="foot">
-        <span>© 2026 TypingBlitz</span>
+        <span>© 2026 TypingHero</span>
         {links.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}
         {india && EXAMS.map((e) => <Link key={e.slug} href={`/in/sarkari-exam/${e.slug}`}>{e.name} typing test</Link>)}
         <Link href="/privacy">Privacy</Link>
