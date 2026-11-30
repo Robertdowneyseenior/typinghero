@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#1d2027', width: 'device-width', initialScale: 1 };
 
 const GA = process.env.NEXT_PUBLIC_GA_ID; // G-XXXXXXX
+const GTM = process.env.NEXT_PUBLIC_GTM_ID; // GTM-XXXXXXX (Google tag container from GA4 setup)
 const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID; // Microsoft Clarity project id
 const ADS = process.env.NEXT_PUBLIC_ADSENSE_CLIENT; // e.g. ca-pub-XXXX, set in Vercel once AdSense approves
 
@@ -27,6 +28,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Outfit:wght@500;700&display=swap" rel="stylesheet" />
+        {GTM && (
+          <>
+            <script dangerouslySetInnerHTML={{ __html: "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());" }} />
+            <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM}`} />
+          </>
+        )}
         {GA && (
           <>
             <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA}`} />
