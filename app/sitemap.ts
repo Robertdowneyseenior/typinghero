@@ -6,7 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     '/', '/word-shooter', ...TESTS.map((t) => '/' + t.slug),
     '/in', '/in/hindi-typing-test', '/in/akshar-shooter', '/in/sarkari-exam', ...EXAMS.map((e) => `/in/sarkari-exam/${e.slug}`), ...TESTS.map((t) => '/in/' + t.slug),
-    '/about', '/contact', '/privacy', '/terms',
+    '/about', '/contact', '/privacy', '/terms', '/security',
   ];
   return paths.map((p) => ({ url: SITE.url + p, changeFrequency: 'weekly', priority: p === '/' || p === '/in' ? 1 : 0.7 }));
 }
