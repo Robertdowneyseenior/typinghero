@@ -77,3 +77,6 @@ footer.foot a{text-decoration:none}
 .adwrap{margin-top:40px;min-height:100px}.adlbl{display:block;font-size:11px;color:var(--dim);margin-bottom:4px}
 .ov .adwrap{width:min(336px,84vw);margin:28px auto 0}
 .seo ul{padding-left:1.2em}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.theme{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--dim)}
+.theme:hover{color:var(--ink);background:var(--panel)}

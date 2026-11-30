@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { EXAMS } from '@/lib/data';
 import { TESTS } from '@/lib/tests';
 import Nav from './Nav';
+import ThemeToggle from './ThemeToggle';
 
 export function Logo() {
   return (
@@ -24,6 +25,7 @@ export default function Shell({ india, children }: { india?: boolean; children: 
         <Link href={india ? '/in' : '/'} className="brand" aria-label="TypingHero home"><Logo /><span>Typing<b>Hero</b></span></Link>
         {india && <span className="chip-r">India</span>}
         <Nav links={links} />
+        <ThemeToggle />
       </header>
       <main>{children}</main>
       <footer className="foot">
