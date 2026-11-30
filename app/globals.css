@@ -1,25 +1,33 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f0ea,#1d2027);--panel:light-dark(#e7e2d8,#262a33);--ink:light-dark(#23262d,#e8e3d9);--dim:light-dark(#8f8b82,#636977);--err:light-dark(#cf2f4c,#ff6b81);--acc:light-dark(#d4512a,#f2643d);--ok:light-dark(#1f7a45,#6fd39a)}
 .india{--acc:light-dark(#c2600a,#ffa94d)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Outfit",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "JetBrains Mono",ui-monospace,monospace;overflow-x:clip}
 a{color:inherit}
-.wrap{max-width:1000px;margin:0 auto;padding:22px max(4vw,16px) 40px}
-header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-bottom:28px}
-.brand{font:700 25px/1 "Outfit";letter-spacing:-.02em;display:flex;align-items:center;gap:10px;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 28px}
+header.top{display:flex;align-items:center;gap:6px 18px;margin-bottom:12px}.spacer{flex:1}
+.brand{font:700 28px/1 "Outfit";letter-spacing:-.02em;display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand b{color:var(--acc);font-weight:700}
 .chip-r{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--panel);color:var(--acc)}
-nav.main{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
-nav.main a{padding:10px 14px;border-radius:10px;color:var(--dim);text-decoration:none;min-height:44px;display:flex;align-items:center}
-nav.main a.on{color:var(--ink);background:var(--panel)}
-h1{font:700 clamp(22px,3vw,28px)/1.15 "Outfit";margin:0 0 18px;text-align:center;color:var(--ink)}
+nav.main{display:flex;gap:2px}
+nav.main a{position:relative;width:44px;height:44px;border-radius:10px;color:var(--dim);text-decoration:none;display:grid;place-items:center;transition:color .15s}
+nav.main a:hover{color:var(--ink)}.glyph{font:700 19px "Noto Sans Devanagari",sans-serif}
+.tip{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;background:var(--panel);color:var(--ink);padding:4px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+nav.main a:hover .tip,nav.main a:focus-visible .tip{opacity:1}
+nav.main a.on{color:var(--acc)}
+h1{font:400 13px/1.4 "JetBrains Mono",monospace;margin:0 0 14px;text-align:center;color:var(--dim);letter-spacing:.02em}
+.game{min-height:calc(100svh - 190px);display:flex;flex-direction:column;justify-content:center}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;background:var(--panel);border-radius:12px;padding:6px 10px;width:fit-content;max-width:100%;margin:0 auto 28px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;background:var(--panel);border-radius:10px;padding:4px 12px;width:fit-content;max-width:100%;margin:0 auto 9vh;font-size:13px}
 .bar button{padding:8px 10px;color:var(--dim);border-radius:8px;min-height:36px}
 .bar button.on{color:var(--acc)}
-.bar .sep{width:1px;background:var(--dim);opacity:.35;margin:6px 4px}
-.hud{font:600 26px "JetBrains Mono",monospace;color:var(--acc);height:36px;margin-bottom:8px}
-.words{display:flex;flex-wrap:wrap;column-gap:.6em;row-gap:.5em;align-content:flex-start;font:clamp(20px,3vw,28px)/1.4 "JetBrains Mono",monospace;height:calc(3*1.4em + 1em);overflow:hidden;position:relative;color:var(--dim);user-select:none}
+.bar .sep{width:4px;height:22px;border-radius:2px;background:var(--bg);margin:auto 10px}
+.bar button:hover{color:var(--ink)}
+.hud{display:flex;align-items:baseline;gap:16px;font:600 clamp(22px,2.6vw,30px) "JetBrains Mono",monospace;color:var(--acc);height:40px;margin-bottom:6px}
+.lang{flex:1;text-align:center;font:400 14px "JetBrains Mono",monospace;color:var(--dim);margin-right:3em}
+.restart{display:block;margin:28px auto 0;width:48px;height:48px;border-radius:10px;color:var(--dim);display:grid;place-items:center}.restart:hover{color:var(--ink)}
+kbd{font:12px "JetBrains Mono",monospace;background:var(--panel);color:var(--ink);padding:2px 6px;border-radius:4px}
+.words{display:flex;flex-wrap:wrap;column-gap:.6em;row-gap:.5em;align-content:flex-start;font:clamp(22px,2.6vw,32px)/1.45 "JetBrains Mono",monospace;height:calc(3*1.45em + 1em);overflow:hidden;position:relative;color:var(--dim);user-select:none}
 .words.hi{font-family:"Noto Sans Devanagari",sans-serif;line-height:1.7;height:calc(3*1.7em + 1em)}
 .w{display:inline-block;border-bottom:2px solid transparent}
 .w.bad{border-bottom-color:var(--err)}
@@ -38,7 +46,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .key sup{position:absolute;top:4px;right:5px;font-size:10px;color:var(--dim)}
 .key.sp{width:min(60%,320px)}.key.sh{width:clamp(40px,10vw,80px);font:12px "Outfit"}
 .key.hl{background:var(--acc);color:var(--bg)}.key.hl sup{color:var(--bg)}
-.hint{color:var(--dim);font-size:13px;text-align:center;margin-top:24px}
+.hint{color:var(--dim);font-size:12px;text-align:center;margin-top:9vh}
 .res{animation:in .35s ease}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -66,14 +74,15 @@ textarea{width:100%;min-height:170px;margin:12px 0;border-radius:12px;border:1.5
 .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:-8px 0 22px}
 .pills a{padding:8px 14px;border-radius:99px;background:var(--panel);text-decoration:none;font-size:14px;color:var(--dim)}
 .pills a.on{color:var(--acc)}
-.seo{margin-top:64px;max-width:70ch;color:var(--ink)}
+.seo{margin:12vh auto 0;max-width:72ch;color:var(--ink);font:15px/1.7 "Outfit",system-ui,sans-serif}
 .seo h2{font:700 22px/1.2 "Outfit";margin:36px 0 10px}
 .seo p,.seo li{color:var(--dim)}
 .seo details{border-top:1px solid var(--panel);padding:12px 0}
 .seo summary{cursor:pointer;font-weight:500}
-footer.foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--panel);display:flex;flex-wrap:wrap;gap:10px 18px;color:var(--dim);font-size:14px}
+footer.foot{margin-top:56px;padding-top:20px;display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--dim);font-size:12px}
+footer.foot a:hover{color:var(--ink)}
 footer.foot a{text-decoration:none}
-@media(max-width:600px){nav.main{margin-left:0;width:100%}}
+@media(max-width:600px){.brand span{display:none}.game{min-height:auto}.bar{margin-bottom:28px}.lang{margin-right:0}}
 .adwrap{margin-top:40px;min-height:100px}.adlbl{display:block;font-size:11px;color:var(--dim);margin-bottom:4px}
 .ov .adwrap{width:min(336px,84vw);margin:28px auto 0}
 .seo ul{padding-left:1.2em}

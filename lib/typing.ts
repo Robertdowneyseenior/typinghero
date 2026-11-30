@@ -8,20 +8,22 @@ const BASE = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./";
 
 export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' | 'hi'; mode?: string; n?: number }) {
   root.innerHTML = `<div class="bar" data-r="opts"></div>
-  <div data-r="run"><div class="hud" data-r="live"></div><div class="words" data-r="words"></div>
+  <div data-r="run"><div class="hud"><span data-r="live"></span><span class="lang" data-r="lang"></span></div><div class="words" data-r="words"></div>
+  <button class="restart" data-r="restart" aria-label="Restart test" title="Restart test"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
   <div data-r="hi" hidden><div class="hbuf" data-r="hbuf"></div><div class="kb" data-r="kb"></div></div></div>
   <div class="res" data-r="res" hidden></div>
-  <p class="hint">Start typing to begin · <b>Tab</b> to restart</p>`;
+  <p class="hint"><kbd>tab</kbd> restart test &nbsp;·&nbsp; just start typing</p>`;
   const r = (n: string) => root.querySelector(`[data-r="${n}"]`) as HTMLElement;
-  const S = { lang: o.lang || 'en', mode: o.mode || 'time', n: o.n || 30 };
+  const S: any = { lang: o.lang || 'en', mode: o.mode || 'time', n: o.n || 30, punc: false, num: false };
   let T: any, kbDone = false;
   const hi = () => S.lang === 'hi';
   const W = (i: number) => root.querySelector('#w' + i) as HTMLElement;
 
   function opts() {
     const g: any[] = [];
-    if (o.india) g.push([['lang', 'en', 'English', S.lang === 'en'], ['lang', 'hi', 'हिन्दी', S.lang === 'hi']]);
-    g.push([['mode', 'time', 'time', S.mode === 'time'], ['mode', 'words', 'words', S.mode === 'words']]);
+    if (o.india) g.push([['lang', 'en', 'english', S.lang === 'en'], ['lang', 'hi', 'हिन्दी', S.lang === 'hi']]);
+    if (!hi()) g.push([['punc', '1', '@ punctuation', S.punc], ['num', '1', '# numbers', S.num]]);
+    g.push([['mode', 'time', '◷ time', S.mode === 'time'], ['mode', 'words', 'A words', S.mode === 'words']]);
     const ns = S.mode === 'time' ? [15, 30, 60, 120] : [10, 25, 50]; if (!ns.includes(S.n)) { ns.push(S.n); ns.sort((a, b) => a - b); }
     g.push(ns.map((n) => ['n', n, n >= 60 && S.mode === 'time' ? (n % 60 ? n : n / 60 + 'm') : n, S.n == n]));
     r('opts').innerHTML = g.map((x) => x.map(([k, v, l, on]) => `<button data-k="${k}" data-v="${v}" class="${on ? 'on' : ''}">${l}</button>`).join('')).join('<span class="sep"></span>');
@@ -29,18 +31,29 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
   r('opts').onclick = (e) => {
     const b = (e.target as HTMLElement).closest('button'); if (!b) return; b.blur();
     const { k, v } = b.dataset;
-    if (k === 'mode') { S.mode = v; S.n = v === 'time' ? 30 : 25; } else (S as any)[k] = k === 'n' ? +v : v;
+    if (k === 'mode') { S.mode = v; S.n = v === 'time' ? 30 : 25; } else if (k === 'punc' || k === 'num') S[k] = !S[k]; else S[k] = k === 'n' ? +v : v;
     reset();
   };
   function reset() {
     clearInterval(T && T.iv); opts();
     const L = hi() ? HI : EN, cnt = S.mode === 'time' ? Math.max(160, S.n * 3) : S.n, w: string[] = [];
-    while (w.length < cnt) { const x = pick(L); if (x !== w[w.length - 1]) w.push(x); }
+    let cap = true;
+    while (w.length < cnt) {
+      let x = pick(L); if (x === w[w.length - 1]) continue;
+      if (!hi() && S.num && Math.random() < 0.12) x = String(Math.floor(Math.random() * (Math.random() < 0.5 ? 100 : 10000)));
+      else if (!hi() && S.punc) {
+        if (cap) x = x[0].toUpperCase() + x.slice(1);
+        const r = Math.random(); cap = false;
+        if (r < 0.1) x += ','; else if (r < 0.17) { x += '.'; cap = true; } else if (r < 0.19) { x += '?'; cap = true; } else if (r < 0.2) { x += '!'; cap = true; }
+      }
+      w.push(x);
+    }
     T = { words: w, typed: [''], wi: 0, start: 0, keys: 0, good: 0, iv: 0, done: false };
     const c = r('words'); c.className = 'words' + (hi() ? ' hi' : '');
     c.innerHTML = w.map((_, i) => `<span class="w" id="w${i}"></span>`).join(''); c.scrollTop = 0;
     w.forEach((_, i) => upd(i));
     r('hi').hidden = !hi(); r('run').hidden = false; r('res').hidden = true;
+    r('lang').textContent = hi() ? 'हिन्दी · inscript' : 'english' + (S.punc ? ' · punctuation' : '') + (S.num ? ' · numbers' : '');
     if (hi()) kbBuild(); live(); hbuf();
   }
   function wordHTML(i: number) {
@@ -118,6 +131,7 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
     root.querySelector('#k' + base.charCodeAt(0))?.classList.add('hl');
     if (i >= 0) root.querySelector('#kshift')?.classList.add('hl');
   }
+  r('restart').onclick = (e) => { (e.currentTarget as HTMLElement).blur(); reset(); };
   const onKey = (e: KeyboardEvent) => {
     if (e.metaKey || e.altKey || (e.target as HTMLElement).tagName === 'TEXTAREA' || (e.target as HTMLElement).tagName === 'INPUT') return;
     if (e.key === 'Tab') { e.preventDefault(); reset(); return; }

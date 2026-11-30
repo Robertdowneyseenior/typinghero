@@ -23,8 +23,9 @@ export default function Shell({ india, children }: { india?: boolean; children: 
     <div className={'wrap' + (india ? ' india' : '')}>
       <header className="top">
         <Link href={india ? '/in' : '/'} className="brand" aria-label="TypingHero home"><Logo /><span>Typing<b>Hero</b></span></Link>
-        {india && <span className="chip-r">India</span>}
         <Nav links={links} />
+        <span className="spacer" />
+        {india && <span className="chip-r">India</span>}
         <ThemeToggle />
       </header>
       <main>{children}</main>
