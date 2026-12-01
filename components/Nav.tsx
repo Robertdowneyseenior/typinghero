@@ -19,6 +19,7 @@ export default function Nav({ links }: { links: string[][] }) {
           {h.includes('hindi') ? <span className="glyph">अ</span> : (
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{I[icon(h)]}</svg>
           )}
+          {h.includes('shooter') && !on(h) && <span className="try">try this</span>}
           <span className="tip">{l}</span>
         </Link>
       ))}

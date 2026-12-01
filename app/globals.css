@@ -90,3 +90,6 @@ footer.foot a{text-decoration:none}
 .theme{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--dim)}
 .theme:hover{color:var(--ink);background:var(--panel)}
 [hidden]{display:none!important}
+.try{position:absolute;top:-2px;left:30px;font:700 9px/1 "JetBrains Mono",monospace;text-transform:lowercase;white-space:nowrap;background:var(--acc);color:var(--bg);padding:3px 6px;border-radius:99px;pointer-events:none;animation:tryp 2s ease-in-out infinite}
+nav.main a:has(.try){color:var(--acc)}
+@keyframes tryp{50%{transform:translateY(-2px);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}}
