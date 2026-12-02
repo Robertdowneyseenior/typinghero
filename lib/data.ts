@@ -13,9 +13,15 @@ export const IN: Record<string, string> = {'`':'ॊ','~':'ऒ','!':'ऍ','@':'�
 export const hk = (k: string) => (k === ' ' ? ' ' : IN[k] ?? (/^[0-9(),.\-]$/.test(k) ? k : null));
 
 export const EXAMS = [
-  { slug: 'ssc-chsl', name: 'SSC CHSL', full: 'SSC CHSL typing test (LDC / JSA)', en: 35, hi: 30, min: 10 },
-  { slug: 'ssc-cgl', name: 'SSC CGL', full: 'SSC CGL typing test (DEST)', en: 27, hi: 25, min: 15 },
-  { slug: 'rrb-ntpc', name: 'RRB NTPC', full: 'RRB NTPC typing test', en: 30, hi: 25, min: 10 },
+  { slug: 'ssc-chsl', name: 'SSC CHSL', full: 'SSC CHSL typing test (LDC / JSA)', en: 35, hi: 30, min: 10, about: 'The SSC CHSL typing test is qualifying: you need the speed with few errors, and it does not add marks.' },
+  { slug: 'ssc-cgl', name: 'SSC CGL', full: 'SSC CGL typing test (DEST)', en: 27, hi: 25, min: 15, about: 'The SSC CGL Data Entry Speed Test (DEST) is qualifying for posts that require it.' },
+  { slug: 'rrb-ntpc', name: 'RRB NTPC', full: 'RRB NTPC typing test', en: 30, hi: 25, min: 10, about: 'The RRB NTPC typing skill test is qualifying for clerk and typist posts.' },
+  { slug: 'cpct', name: 'CPCT', full: 'CPCT typing test (MP)', en: 30, hi: 20, min: 15, about: 'CPCT (MP) has separate 15-minute English and Hindi typing tests, scored in net words per minute. Hindi can be typed with Remington (Gail) or InScript.' },
+  { slug: 'delhi-police-hcm', name: 'Delhi Police HCM', full: 'Delhi Police Head Constable (Ministerial) typing test', en: 30, hi: 25, min: 10, about: 'In the Delhi Police HCM typing test, marks (out of 25) count toward the final merit, so speed above the minimum helps.' },
+  { slug: 'upsssc-junior-assistant', name: 'UPSSSC JA', full: 'UPSSSC Junior Assistant typing test', en: 30, hi: 25, min: 5, about: 'UPSSSC Junior Assistant has separate 5-minute Hindi and English tests and you must clear both. Hindi can be typed in Mangal or Kruti Dev 010.' },
+  { slug: 'kvs-jsa', name: 'KVS JSA', full: 'KVS Junior Secretariat Assistant typing test', en: 35, hi: 30, min: 10, about: 'The KVS JSA typing test is qualifying, followed by a computer proficiency test.' },
+  { slug: 'crpf-hcm', name: 'CRPF HCM', full: 'CRPF Head Constable (Ministerial) typing test', en: 35, hi: 30, min: 10, about: 'The CRPF HCM typing test is qualifying. Hindi is typed with the Remington Gail layout in Mangal font.' },
+  { slug: 'allahabad-high-court', name: 'Allahabad HC', full: 'Allahabad High Court / UP civil court typing test', en: 30, hi: 25, min: 10, about: 'Allahabad High Court and UP civil court clerical posts ask for 30 wpm in English and 25 wpm in Hindi on computer.' },
 ];
 
 export const pick = <T,>(a: T[]) => a[(Math.random() * a.length) | 0];

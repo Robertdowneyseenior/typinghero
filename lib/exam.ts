@@ -1,10 +1,11 @@
 import { EXAMS, P_EN, P_HI, hk, esc } from './data';
+import { toUnicode } from './krutidev';
 import { adBreak, adSlot, fillAds } from './ads';
 import { track } from './track';
 
 export function initExam(root: HTMLElement, o: { exam: string; lang?: string }) {
   const ex = EXAMS.find((e) => e.slug === o.exam) || EXAMS[0];
-  const X: any = { lang: o.lang || 'en', demo: true, start: 0, iv: 0, done: false };
+  const X: any = { lang: o.lang || 'en', demo: true, start: 0, iv: 0, done: false, kd: '' };
   root.innerHTML = `<div class="bar" data-r="opts"></div>
   <div class="examhead"><div data-r="info"></div><div class="clock" data-r="clock"></div></div>
   <div class="passage" data-r="pass"></div>
@@ -12,25 +13,33 @@ export function initExam(root: HTMLElement, o: { exam: string; lang?: string }) 
   <div class="row"><button class="btn pri" data-r="sub">Submit</button><button class="btn" data-r="re">Restart</button></div>
   <div class="res" data-r="res" hidden></div>`;
   const r = (n: string) => root.querySelector(`[data-r="${n}"]`) as any;
-  const mins = () => (X.demo ? 2 : ex.min), req = () => ex[X.lang as 'en' | 'hi'];
+  const mins = () => (X.demo ? 2 : ex.min), req = () => (X.lang === 'en' ? ex.en : ex.hi);
   const fmt = (s: number) => { s = Math.max(0, Math.ceil(s)); return String((s / 60) | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   function opts() {
-    const g = [[['lang', 'en', 'English', X.lang === 'en'], ['lang', 'hi', 'हिन्दी (InScript)', X.lang === 'hi']], [['demo', '1', '2-min practice', X.demo], ['demo', '0', `Full ${ex.min}-min exam`, !X.demo]]];
+    const g = [[['lang', 'en', 'English', X.lang === 'en'], ['lang', 'hi', 'हिन्दी InScript', X.lang === 'hi'], ['lang', 'kd', 'Krutidev / Remington', X.lang === 'kd']], [['demo', '1', '2-min practice', X.demo], ['demo', '0', `Full ${ex.min}-min exam`, !X.demo]]];
     r('opts').innerHTML = g.map((x) => x.map(([k, v, l, on]: any) => `<button data-k="${k}" data-v="${v}" class="${on ? 'on' : ''}">${l}</button>`).join('')).join('<span class="sep"></span>');
   }
   r('opts').onclick = (e: any) => { const b = e.target.closest('button'); if (!b) return; b.blur(); if (b.dataset.k === 'lang') X.lang = b.dataset.v; else X.demo = b.dataset.v === '1'; reset(); };
   function reset() {
     clearInterval(X.iv); Object.assign(X, { start: 0, done: false }); opts();
-    const p = X.lang === 'hi' ? P_HI : P_EN; r('pass').textContent = p + ' ' + p;
+    const p = X.lang === 'en' ? P_EN : P_HI; r('pass').textContent = p + ' ' + p;
     r('info').textContent = `${ex.name} · needs ${req()} wpm · errors up to 5% (simplified rules)`;
     r('clock').textContent = fmt(mins() * 60);
-    const ta = r('in'); ta.value = ''; ta.disabled = false; r('res').hidden = true; r('sub').hidden = false;
+    const ta = r('in'); ta.value = ''; ta.disabled = false; X.kd = ''; r('res').hidden = true; r('sub').hidden = false;
   }
   r('in').addEventListener('keydown', (e: KeyboardEvent) => {
     if (X.done) return;
     if (!X.start && e.key.length === 1) {
       X.start = Date.now(); track('exam_start', { exam: ex.slug, lang: X.lang, full: !X.demo });
       X.iv = setInterval(() => { const left = mins() * 60 - (Date.now() - X.start) / 1e3; r('clock').textContent = fmt(left); if (left <= 0) submit(); }, 250);
+    }
+    if (X.lang === 'kd' && !e.ctrlKey && !e.metaKey) {
+      // Krutidev: keep the raw keystrokes and show them converted to Hindi.
+      if (e.key === 'Backspace') { e.preventDefault(); X.kd = X.kd.slice(0, -1); }
+      else if (e.key === 'Enter') { e.preventDefault(); X.kd += ' '; }
+      else if (e.key.length === 1) { e.preventDefault(); X.kd += e.key; }
+      else return;
+      const ta = e.target as HTMLTextAreaElement; ta.value = toUnicode(X.kd); ta.selectionStart = ta.selectionEnd = ta.value.length; return;
     }
     if (X.lang === 'hi' && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
       const ch = hk(e.key); e.preventDefault(); if (ch == null) return;
