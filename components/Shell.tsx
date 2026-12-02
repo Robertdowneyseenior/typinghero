@@ -34,6 +34,10 @@ export default function Shell({ india, children }: { india?: boolean; children: 
         {links.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}
         {india && EXAMS.map((e) => <Link key={e.slug} href={`/in/sarkari-exam/${e.slug}`}>{e.name} typing test</Link>)}
         {TESTS.filter((t) => t.scope !== (india ? 'global' : 'india')).map((t) => <Link key={t.slug} href={(india ? '/in/' : '/') + t.slug}>{t.h1.split(' · ')[0]}</Link>)}
+        <Link href="/guides">Guides</Link>
+        <Link href="/learn-typing">Learn typing</Link>
+        <Link href="/tools/keyboard-tester">Keyboard tester</Link>
+        <Link href="/tools/wpm-calculator">WPM calculator</Link>
         <Link href="/about">About</Link>
         <Link href="/contact">Contact</Link>
         <Link href="/privacy">Privacy</Link>
