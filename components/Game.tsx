@@ -4,7 +4,7 @@ import { initTyping } from '@/lib/typing';
 import { initExam } from '@/lib/exam';
 import { initShooter } from '@/lib/shooter';
 
-type Props = { kind: 'test' | 'exam' | 'shooter'; india?: boolean; lang?: 'en' | 'hi'; exam?: string; mode?: string; n?: number };
+type Props = { kind: 'test' | 'exam' | 'shooter'; india?: boolean; lang?: string; exam?: string; mode?: string; n?: number };
 
 export default function Game({ kind, india = false, lang, exam, mode, n }: Props) {
   const ref = useRef<HTMLDivElement>(null);

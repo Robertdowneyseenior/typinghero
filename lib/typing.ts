@@ -1,4 +1,6 @@
-import { EN, HI, IN, hk, pick } from './data';
+import { IN, hk, pick, esc } from './data';
+import { LANGS } from './langs';
+import { fromUnicode, toUnicode } from './krutidev';
 import { adBreak, adSlot, fillAds } from './ads';
 import { track } from './track';
 
@@ -6,25 +8,27 @@ const ROWS = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
 const SHF = '~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:"ZXCVBNM<>?';
 const BASE = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./";
 
-export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' | 'hi'; mode?: string; n?: number }) {
+export function initTyping(root: HTMLElement, o: { india: boolean; lang?: string; mode?: string; n?: number }) {
   root.innerHTML = `<div class="bar" data-r="opts"></div>
   <div data-r="run"><div class="hud"><span data-r="live"></span><span class="lang" data-r="lang"></span></div><div class="words" data-r="words"></div>
-  <button class="restart" data-r="restart" aria-label="Restart test" title="Restart test"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
-  <div data-r="hi" hidden><div class="hbuf" data-r="hbuf"></div><div class="kb" data-r="kb"></div></div></div>
+  <div data-r="hi" hidden><div class="hbuf" data-r="hbuf"></div><div class="kdhint" data-r="kdhint"></div><div class="kb" data-r="kb"></div></div>
+  <button class="restart" data-r="restart" aria-label="Restart test" title="Restart test"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
   <div class="res" data-r="res" hidden></div>
   <p class="hint"><kbd>tab</kbd> restart test &nbsp;·&nbsp; just start typing</p>`;
   const r = (n: string) => root.querySelector(`[data-r="${n}"]`) as HTMLElement;
   const S: any = { lang: o.lang || 'en', mode: o.mode || 'time', n: o.n || 30, punc: false, num: false };
   let T: any, kbDone = false;
-  const hi = () => S.lang === 'hi';
+  const L = () => LANGS[S.lang] || LANGS.en;
+  const wordLevel = () => L().input !== 'latin';
   const W = (i: number) => root.querySelector('#w' + i) as HTMLElement;
 
   function opts() {
     const g: any[] = [];
-    if (o.india) g.push([['lang', 'en', 'english', S.lang === 'en'], ['lang', 'hi', 'हिन्दी', S.lang === 'hi']]);
-    if (!hi()) g.push([['punc', '1', '@ punctuation', S.punc], ['num', '1', '# numbers', S.num]]);
+    if (o.india) g.push([['lang', 'en', 'english', S.lang === 'en'], ['lang', 'hi', 'हिन्दी inscript', S.lang === 'hi'], ['lang', 'kd', 'krutidev', S.lang === 'kd']]);
+    if (S.lang === 'en') g.push([['punc', '1', '@ punctuation', S.punc], ['num', '1', '# numbers', S.num]]);
     g.push([['mode', 'time', '◷ time', S.mode === 'time'], ['mode', 'words', 'A words', S.mode === 'words']]);
-    const ns = S.mode === 'time' ? [15, 30, 60, 120] : [10, 25, 50]; if (!ns.includes(S.n)) { ns.push(S.n); ns.sort((a, b) => a - b); }
+    const ns = S.mode === 'time' ? [15, 30, 60, 120] : [10, 25, 50];
+    if (!ns.includes(S.n)) { ns.push(S.n); ns.sort((a, b) => a - b); }
     g.push(ns.map((n) => ['n', n, n >= 60 && S.mode === 'time' ? (n % 60 ? n : n / 60 + 'm') : n, S.n == n]));
     r('opts').innerHTML = g.map((x) => x.map(([k, v, l, on]) => `<button data-k="${k}" data-v="${v}" class="${on ? 'on' : ''}">${l}</button>`).join('')).join('<span class="sep"></span>');
   }
@@ -36,44 +40,57 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
   };
   function reset() {
     clearInterval(T && T.iv); opts();
-    const L = hi() ? HI : EN, cnt = S.mode === 'time' ? Math.max(160, S.n * 3) : S.n, w: string[] = [];
+    const list = L().words(), cnt = S.mode === 'time' ? Math.max(160, S.n * 3) : S.n, w: string[] = [];
     let cap = true;
     while (w.length < cnt) {
-      let x = pick(L); if (x === w[w.length - 1]) continue;
-      if (!hi() && S.num && Math.random() < 0.12) x = String(Math.floor(Math.random() * (Math.random() < 0.5 ? 100 : 10000)));
-      else if (!hi() && S.punc) {
+      let x = pick(list); if (x === w[w.length - 1]) continue;
+      if (S.lang === 'en' && S.num && Math.random() < 0.12) x = String(Math.floor(Math.random() * (Math.random() < 0.5 ? 100 : 10000)));
+      else if (S.lang === 'en' && S.punc) {
         if (cap) x = x[0].toUpperCase() + x.slice(1);
-        const r = Math.random(); cap = false;
-        if (r < 0.1) x += ','; else if (r < 0.17) { x += '.'; cap = true; } else if (r < 0.19) { x += '?'; cap = true; } else if (r < 0.2) { x += '!'; cap = true; }
+        const p = Math.random(); cap = false;
+        if (p < 0.1) x += ','; else if (p < 0.17) { x += '.'; cap = true; } else if (p < 0.19) { x += '?'; cap = true; } else if (p < 0.2) { x += '!'; cap = true; }
       }
       w.push(x);
     }
-    T = { words: w, typed: [''], wi: 0, start: 0, keys: 0, good: 0, iv: 0, done: false };
-    const c = r('words'); c.className = 'words' + (hi() ? ' hi' : '');
+    const kd = L().input === 'krutidev';
+    T = { words: w, tg: w.map((x) => (kd ? fromUnicode(x) : x)), typed: [''], wi: 0, start: 0, keys: 0, good: 0, iv: 0, done: false };
+    const c = r('words'); c.className = 'words' + (wordLevel() ? ' hi' : '');
     c.innerHTML = w.map((_, i) => `<span class="w" id="w${i}"></span>`).join(''); c.scrollTop = 0;
     w.forEach((_, i) => upd(i));
-    r('hi').hidden = !hi(); r('run').hidden = false; r('res').hidden = true;
-    r('lang').textContent = hi() ? 'हिन्दी · inscript' : 'english' + (S.punc ? ' · punctuation' : '') + (S.num ? ' · numbers' : '');
-    if (hi()) kbBuild(); live(); hbuf();
+    r('hi').hidden = !wordLevel(); r('kb').hidden = L().input !== 'inscript'; r('kdhint').hidden = !kd;
+    r('run').hidden = false; r('res').hidden = true;
+    r('lang').textContent = L().label + (S.punc && S.lang === 'en' ? ' · punctuation' : '') + (S.num && S.lang === 'en' ? ' · numbers' : '');
+    if (L().input === 'inscript') kbBuild();
+    live(); hbuf();
   }
   function wordHTML(i: number) {
     const w = T.words[i], t = T.typed[i] || '', cur = i === T.wi && !T.done; let s = '';
-    for (let j = 0; j < w.length; j++) { let c = j < t.length ? (t[j] === w[j] ? 'c' : 'x') : ''; if (cur && j === t.length) c += ' k'; s += `<span class="${c}">${w[j]}</span>`; }
-    for (let j = w.length; j < t.length; j++) s += `<span class="x e">${t[j]}</span>`;
+    for (let j = 0; j < w.length; j++) { let c = j < t.length ? (t[j] === w[j] ? 'c' : 'x') : ''; if (cur && j === t.length) c += ' k'; s += `<span class="${c}">${esc(w[j])}</span>`; }
+    for (let j = w.length; j < t.length; j++) s += `<span class="x e">${esc(t[j])}</span>`;
     if (cur && t.length >= w.length) s += '<span class="kend"></span>';
     return s;
   }
   function upd(i: number) {
-    const el = W(i); if (!el) return; const w = T.words[i], t = T.typed[i] || '';
-    if (hi()) { el.textContent = w; el.className = 'w' + (i < T.wi ? (t === w ? ' c' : ' x') : i === T.wi ? ' cur' + (w.startsWith(t) ? '' : ' xcur') : ''); }
-    else { el.innerHTML = wordHTML(i); el.className = 'w' + (i < T.wi && t !== w ? ' bad' : ''); }
+    const el = W(i); if (!el) return; const g = T.tg[i], t = T.typed[i] || '';
+    if (wordLevel()) { el.textContent = T.words[i]; el.className = 'w' + (i < T.wi ? (t === g ? ' c' : ' x') : i === T.wi ? ' cur' + (g.startsWith(t) ? '' : ' xcur') : ''); }
+    else { el.innerHTML = wordHTML(i); el.className = 'w' + (i < T.wi && t !== g ? ' bad' : ''); }
   }
   function scroll() {
     const c = r('words'), el = W(T.wi); if (!el) return;
     const gap = parseFloat(getComputedStyle(c).rowGap) || 0;
     c.scrollTop = Math.max(0, el.offsetTop - (c.firstElementChild as HTMLElement).offsetTop - el.offsetHeight - gap);
   }
-  function hbuf() { if (!hi()) return; r('hbuf').textContent = T.typed[T.wi] || ''; kbHint(); }
+  function hbuf() {
+    if (!wordLevel()) return;
+    const t = T.typed[T.wi] || '', g = T.tg[T.wi] || '';
+    if (L().input === 'krutidev') {
+      r('hbuf').textContent = toUnicode(t);
+      const ok = g.startsWith(t);
+      r('kdhint').innerHTML = ok
+        ? `keys: <span class="c">${esc(t)}</span>${esc(g.slice(t.length))}`
+        : `keys: <span class="x">${esc(t)}</span> <span class="dim">→ type ${esc(g)}</span>`;
+    } else { r('hbuf').textContent = t; kbHint(); }
+  }
   function live() { r('live').textContent = S.mode === 'time' ? String(T.start ? Math.max(0, Math.ceil(S.n - (Date.now() - T.start) / 1e3)) : S.n) : `${Math.min(T.wi, S.n)}/${S.n}`; }
   function begin() { if (T.start) return; T.start = Date.now(); track('test_start', { lang: S.lang, mode: S.mode, length: S.n, edition: o.india ? 'india' : 'global' }); T.iv = setInterval(() => { live(); if (S.mode === 'time' && Date.now() - T.start >= S.n * 1e3) finish(); }, 100); }
   function key(e: KeyboardEvent) {
@@ -81,36 +98,37 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
     if (k === 'Backspace') {
       e.preventDefault(); const t = T.typed[T.wi];
       if (t) T.typed[T.wi] = e.ctrlKey ? '' : [...t].slice(0, -1).join('');
-      else if (T.wi > 0 && T.typed[T.wi - 1] !== T.words[T.wi - 1]) { T.wi--; upd(T.wi + 1); scroll(); }
+      else if (T.wi > 0 && T.typed[T.wi - 1] !== T.tg[T.wi - 1]) { T.wi--; upd(T.wi + 1); scroll(); }
       upd(T.wi); hbuf(); return;
     }
     if (k === ' ') {
       e.preventDefault(); if (!T.typed[T.wi]) return; begin(); T.keys++;
-      if (T.typed[T.wi] === T.words[T.wi]) T.good++;
+      if (T.typed[T.wi] === T.tg[T.wi]) T.good++;
       T.wi++; T.typed[T.wi] = T.typed[T.wi] || ''; upd(T.wi - 1); upd(T.wi); scroll(); hbuf(); live();
       if (S.mode === 'words' && T.wi >= S.n) finish(); return;
     }
     if (k.length !== 1 || e.ctrlKey) return;
-    const ch = hi() ? hk(k) : k; if (ch == null) return; e.preventDefault(); begin();
-    const w = T.words[T.wi], t = T.typed[T.wi]; T.keys++;
-    if (w.slice(t.length, t.length + ch.length) === ch) T.good++;
+    const ch = L().input === 'inscript' ? hk(k) : k; if (ch == null) return; e.preventDefault(); begin();
+    const g = T.tg[T.wi], t = T.typed[T.wi]; T.keys++;
+    if (g.slice(t.length, t.length + ch.length) === ch) T.good++;
     T.typed[T.wi] = t + ch; upd(T.wi); hbuf();
-    if (S.mode === 'words' && T.wi === S.n - 1 && T.typed[T.wi] === w) { T.wi++; finish(); }
+    if (S.mode === 'words' && T.wi === S.n - 1 && T.typed[T.wi] === g) { T.wi++; finish(); }
   }
   function finish() {
     if (T.done) return; T.done = true; clearInterval(T.iv);
     const secs = Math.max(1, S.mode === 'time' ? S.n : (Date.now() - T.start) / 1e3), m = secs / 60;
     let ok = 0, chars = 0, done = 0;
-    for (let i = 0; i < T.wi; i++) { done++; if (T.typed[i] === T.words[i]) { ok++; chars += T.words[i].length + 1; } }
-    const wpm = Math.round(hi() ? ok / m : chars / 5 / m), raw = Math.round(hi() ? done / m : T.keys / 5 / m), acc = Math.round((100 * T.good) / Math.max(1, T.keys));
+    for (let i = 0; i < T.wi; i++) { done++; if (T.typed[i] === T.tg[i]) { ok++; chars += T.words[i].length + 1; } }
+    const wl = wordLevel();
+    const wpm = Math.round(wl ? ok / m : chars / 5 / m), raw = Math.round(wl ? done / m : T.keys / 5 / m), acc = Math.round((100 * T.good) / Math.max(1, T.keys));
     r('run').hidden = true; const res = r('res'); res.hidden = false;
     res.innerHTML = `<div class="big"><b>${wpm}</b><span>wpm</span></div>
-    <div class="stats"><div>accuracy<b>${acc}%</b></div><div>raw<b>${raw}</b></div><div>words<b>${ok}/${done}</b></div><div>time<b>${Math.round(secs)}s</b></div></div>
+    <div class="stats"><div>accuracy<b>${acc}%</b></div><div>raw<b>${raw}</b></div><div>words<b>${ok}/${done}</b></div><div>time<b>${Math.round(secs)}s</b></div><div>test<b>${esc(L().label)}</b></div></div>
     <div class="row"><button class="btn pri" data-a="again">Next test</button><button class="btn" data-a="copy">Copy result</button></div>${adSlot()}`;
     (res.querySelector('[data-a=again]') as HTMLElement).onclick = reset;
     (res.querySelector('[data-a=copy]') as HTMLElement).onclick = async (ev) => {
       const b = ev.target as HTMLElement;
-      try { await navigator.clipboard.writeText(`I typed ${wpm} wpm with ${acc}% accuracy on TypingHero`); b.textContent = 'Copied'; track('result_copied', { wpm }); } catch { b.textContent = 'Copy blocked'; }
+      try { await navigator.clipboard.writeText(`I typed ${wpm} wpm with ${acc}% accuracy on TypingHero (${L().label})`); b.textContent = 'Copied'; track('result_copied', { wpm }); } catch { b.textContent = 'Copy blocked'; }
     };
     track('test_complete', { lang: S.lang, mode: S.mode, length: S.n, edition: o.india ? 'india' : 'global', wpm, accuracy: acc, raw });
     fillAds(res); adBreak('typing-test-complete');
@@ -121,8 +139,8 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: 'en' |
   }
   function kbHint() {
     root.querySelectorAll('.key.hl').forEach((k) => k.classList.remove('hl'));
-    const w = T.words[T.wi], t = T.typed[T.wi] || ''; if (!w || !w.startsWith(t)) return;
-    const rest = w.slice(t.length);
+    const g = T.tg[T.wi], t = T.typed[T.wi] || ''; if (!g || !g.startsWith(t)) return;
+    const rest = g.slice(t.length);
     if (!rest) { root.querySelector('#k32')?.classList.add('hl'); return; }
     let best: string = null;
     for (const [k, v] of Object.entries(IN)) if (rest.startsWith(v) && (!best || v.length > IN[best].length)) best = k;

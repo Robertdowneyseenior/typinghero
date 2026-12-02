@@ -33,7 +33,7 @@ export default function Shell({ india, children }: { india?: boolean; children: 
         <span>© 2026 TypingHero</span>
         {links.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}
         {india && EXAMS.map((e) => <Link key={e.slug} href={`/in/sarkari-exam/${e.slug}`}>{e.name} typing test</Link>)}
-        {TESTS.map((t) => <Link key={t.slug} href={(india ? '/in/' : '/') + t.slug}>{t.h1}</Link>)}
+        {TESTS.filter((t) => t.scope !== (india ? 'global' : 'india')).map((t) => <Link key={t.slug} href={(india ? '/in/' : '/') + t.slug}>{t.h1.split(' · ')[0]}</Link>)}
         <Link href="/about">About</Link>
         <Link href="/contact">Contact</Link>
         <Link href="/privacy">Privacy</Link>

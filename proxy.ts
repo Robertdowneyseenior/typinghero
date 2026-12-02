@@ -4,7 +4,7 @@ import { TESTS } from './lib/tests';
 // Edition routing: visitors from India landing on a global page go to its India twin.
 // Crawlers are never redirected, so Google indexes both editions on their own URLs.
 const INDIA: Record<string, string> = { '/': '/in', '/word-shooter': '/in/akshar-shooter' };
-for (const t of TESTS) INDIA['/' + t.slug] = '/in/' + t.slug;
+for (const t of TESTS) if (!t.scope) INDIA['/' + t.slug] = '/in/' + t.slug;
 const BOT = /bot|crawl|spider|slurp|mediapartners|adsbot|lighthouse|preview/i;
 
 export function proxy(req: NextRequest) {

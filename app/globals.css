@@ -93,3 +93,4 @@ footer.foot a{text-decoration:none}
 .try{position:absolute;top:-2px;left:30px;font:700 9px/1 "JetBrains Mono",monospace;text-transform:lowercase;white-space:nowrap;background:var(--acc);color:var(--bg);padding:3px 6px;border-radius:99px;pointer-events:none;animation:tryp 2s ease-in-out infinite}
 nav.main a:has(.try){color:var(--acc)}
 @keyframes tryp{50%{transform:translateY(-2px);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}}
+.kdhint{font:14px "JetBrains Mono",monospace;color:var(--dim);margin:2px 0 8px;letter-spacing:.04em}.kdhint .c{color:var(--ok)}.kdhint .x{color:var(--err)}.kdhint .dim{opacity:.8}

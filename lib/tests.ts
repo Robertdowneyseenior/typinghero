@@ -1,5 +1,5 @@
 // Keyword landing pages. Each has its own preset and its own useful text (no thin or duplicate pages).
-export type TestPage = { slug: string; h1: string; title: string; desc: string; mode: 'time' | 'words'; n: number; paras: string[]; faqs: [string, string][] };
+export type TestPage = { slug: string; h1: string; title: string; desc: string; mode: 'time' | 'words'; n: number; paras: string[]; faqs: [string, string][]; lang?: string; scope?: 'both' | 'global' | 'india' };
 
 export const TESTS: TestPage[] = [
   {
@@ -58,4 +58,50 @@ export const TESTS: TestPage[] = [
     paras: ['This practice mode gives you a set number of words instead of a clock, so you can focus on clean, accurate typing.', 'A simple routine works: ten minutes a day, eyes on the screen, fingers back to the home row after every word. Most people see clear gains within two to three weeks.'],
     faqs: [['How long until I type faster?', 'With daily practice most people gain 5 to 15 WPM in the first month.'], ['Should I learn touch typing first?', 'Yes, if you still look at the keys. Touch typing is the base for every speed gain after that.']],
   },
+
+  // ---------- India: Hindi layouts and regional languages ----------
+  {
+    slug: 'krutidev-typing-test', scope: 'india', lang: 'kd', h1: 'Krutidev typing test · कृतिदेव टाइपिंग टेस्ट', mode: 'time', n: 60,
+    title: 'Krutidev Typing Test – Free Kruti Dev (Remington) Hindi Typing Practice',
+    desc: 'Free Krutidev typing test online. Practise Kruti Dev 010 / Remington Hindi typing on your normal keyboard, with key hints, WPM and accuracy.',
+    paras: ['Kruti Dev uses the Remington keyboard layout, the one taught in most typing institutes and used in many state government typing tests. Type on your normal keyboard exactly as you would in Kruti Dev: for example "d" gives क, "k" adds the ा matra, and the short i (ि) is typed before its letter with "f".', 'Below the words you see the keys for the current word, so beginners can learn the layout while practising. Your speed is counted as correct words per minute, the way most Hindi typing exams count it.'],
+    faqs: [['Do I need the Kruti Dev font installed?', 'No. The page converts your keystrokes and shows proper Hindi letters, so it works on any computer.'], ['Is Krutidev the same as Remington?', 'Kruti Dev is a font that uses the Remington layout. Remington Gail with Unicode fonts like Mangal uses almost the same keys.'], ['Which exams use Krutidev?', 'Many state recruitment and court typing tests allow Kruti Dev or Remington. Always check the official notice for your exam.']],
+  },
+  {
+    slug: 'remington-typing-test', scope: 'india', lang: 'kd', h1: 'Remington Hindi typing test', mode: 'time', n: 60,
+    title: 'Remington Hindi Typing Test – Free Remington Gail Typing Practice',
+    desc: 'Free Remington Hindi typing test. Practise the Remington (Gail) layout used with Kruti Dev and Mangal fonts, with live key hints and WPM.',
+    paras: ['Remington is the classic Hindi typewriter layout, and most Hindi typists learn on it. Remington Gail brings the same key positions to Unicode fonts like Mangal, so what you practise here carries over to both.', 'Each word shows its keystrokes underneath. Start slowly, follow the hint, and aim for clean words before speed.'],
+    faqs: [['Remington Gail or InScript: which is better?', 'Both are accepted in many exams. Remington is common in typing institutes; InScript is the Indian standard built into Windows. Choose the one your exam and practice allow, and stick to it.'], ['How fast should I type in Hindi?', 'Most government typing tests ask for 25 to 30 words per minute in Hindi.']],
+  },
+  {
+    slug: 'mangal-typing-test', scope: 'india', lang: 'hi', h1: 'Mangal typing test (InScript)', mode: 'time', n: 60,
+    title: 'Mangal Typing Test – Free Hindi Unicode (InScript) Typing Practice',
+    desc: 'Free Mangal font typing test with the InScript Hindi keyboard. Practise Unicode Hindi typing for SSC and other exams, with an on-screen keyboard.',
+    paras: ['Mangal is a Unicode Hindi font, which is why exams and offices use it: the text works on every computer. It is usually typed with the InScript keyboard, which this test uses.', 'The on-screen keyboard lights up the next key, including Shift for letters like आ and ख, so you can learn the layout as you go.'],
+    faqs: [['Can I type Mangal with the Remington layout?', 'Yes, with Remington Gail. Practise it on our Remington typing test page.'], ['Do I need to install anything?', 'No. Type on your normal keyboard and the page writes Hindi.']],
+  },
+  {
+    slug: 'marathi-typing-test', scope: 'india', lang: 'mr', h1: 'Marathi typing test · मराठी टायपिंग टेस्ट', mode: 'time', n: 60,
+    title: 'Marathi Typing Test – Free Online Marathi Typing Practice (InScript)',
+    desc: 'Free Marathi typing test online with the InScript keyboard. Practise Marathi typing speed with an on-screen keyboard, WPM and accuracy.',
+    paras: ['Marathi is written in Devanagari, so it uses the same InScript keyboard as Hindi. Practise common Marathi words and the on-screen keyboard shows the next key.', 'Speed is counted as correct words per minute. Build accuracy first, then push the pace.'],
+    faqs: [['Is the Marathi keyboard the same as Hindi?', 'Yes. InScript Devanagari is shared, with Marathi letters like ळ on Shift + N.'], ['Do I need a Marathi keyboard installed?', 'No. The page converts your normal keys to Marathi.']],
+  },
+  // ---------- Global: other languages ----------
+  ...([
+    ['spanish', 'es', 'Spanish', 'español', 'Prueba de mecanografía en español'],
+    ['french', 'fr', 'French', 'français', 'Test de dactylographie en français'],
+    ['german', 'de', 'German', 'deutsch', 'Tipptest auf Deutsch'],
+    ['portuguese', 'pt', 'Portuguese', 'português', 'Teste de digitação em português'],
+    ['italian', 'it', 'Italian', 'italiano', 'Test di dattilografia in italiano'],
+    ['indonesian', 'id', 'Indonesian', 'bahasa Indonesia', 'Tes mengetik bahasa Indonesia'],
+    ['turkish', 'tr', 'Turkish', 'türkçe', 'Türkçe klavye hız testi'],
+  ] as const).map(([slug, lang, name, native, local]): TestPage => ({
+    slug: `${slug}-typing-test`, scope: 'global', lang, h1: `${name} typing test · ${local}`, mode: 'time', n: 60,
+    title: `${name} Typing Test – Free ${name} WPM Test Online`,
+    desc: `Free ${name} typing test with the most common ${name} words. Check your WPM and accuracy in ${native}, including accented letters.`,
+    paras: [`Practise typing in ${name} with the words people actually use most. Accented letters count, so it is a true test of your ${name} keyboard skills.`, `Use your normal ${name} keyboard layout. If you only have an English keyboard, your system's international layout lets you type the accents.`],
+    faqs: [[`How do I type ${name} accents?`, `Switch your computer to a ${name} keyboard layout, or use the US-International layout, where accents are typed with a dead key followed by the letter.`], [`Is ${name} typing slower than English?`, 'Usually a little at first, because of accents and longer words. With practice the gap closes.']],
+  })),
 ];

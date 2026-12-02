@@ -2,7 +2,7 @@ import { EXAMS, P_EN, P_HI, hk, esc } from './data';
 import { adBreak, adSlot, fillAds } from './ads';
 import { track } from './track';
 
-export function initExam(root: HTMLElement, o: { exam: string; lang?: 'en' | 'hi' }) {
+export function initExam(root: HTMLElement, o: { exam: string; lang?: string }) {
   const ex = EXAMS.find((e) => e.slug === o.exam) || EXAMS[0];
   const X: any = { lang: o.lang || 'en', demo: true, start: 0, iv: 0, done: false };
   root.innerHTML = `<div class="bar" data-r="opts"></div>
