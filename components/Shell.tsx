@@ -14,7 +14,7 @@ export function Logo() {
   );
 }
 
-export const GLOBAL_NAV = [['/', 'Typing test'], ['/word-shooter', 'Word shooter']];
+export const GLOBAL_NAV = [['/', 'Typing test'], ['/word-shooter', 'Word shooter'], ['/learn-typing', 'Learn typing']];
 export const INDIA_NAV = [['/in', 'Typing test'], ['/in/hindi-typing-test', 'Hindi typing'], ['/in/sarkari-exam', 'Sarkari exam'], ['/in/akshar-shooter', 'Akshar shooter']];
 
 export default function Shell({ india, children }: { india?: boolean; children: React.ReactNode }) {

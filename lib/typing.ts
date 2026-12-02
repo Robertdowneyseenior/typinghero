@@ -8,13 +8,14 @@ const ROWS = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
 const SHF = '~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:"ZXCVBNM<>?';
 const BASE = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./";
 
-export function initTyping(root: HTMLElement, o: { india: boolean; lang?: string; mode?: string; n?: number }) {
+export function initTyping(root: HTMLElement, o: { india: boolean; lang?: string; mode?: string; n?: number; words?: string[] }) {
   root.innerHTML = `<div class="bar" data-r="opts"></div>
   <div data-r="run"><div class="hud"><span data-r="live"></span><span class="lang" data-r="lang"></span></div><div class="words" data-r="words"></div>
   <div data-r="hi" hidden><div class="hbuf" data-r="hbuf"></div><div class="kdhint" data-r="kdhint"></div><div class="kb" data-r="kb"></div></div>
   <button class="restart" data-r="restart" aria-label="Restart test" title="Restart test"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
+  <input class="mobin" data-r="mobin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type here" />
   <div class="res" data-r="res" hidden></div>
-  <p class="hint"><kbd>tab</kbd> restart test &nbsp;·&nbsp; just start typing</p>`;
+  <p class="hint"><span class="desk"><kbd>tab</kbd> restart test &nbsp;·&nbsp; just start typing</span><span class="touch">tap the words to open your keyboard</span></p>`;
   const r = (n: string) => root.querySelector(`[data-r="${n}"]`) as HTMLElement;
   const S: any = { lang: o.lang || 'en', mode: o.mode || 'time', n: o.n || 30, punc: false, num: false };
   let T: any, kbDone = false;
@@ -40,7 +41,7 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: string
   };
   function reset() {
     clearInterval(T && T.iv); opts();
-    const list = L().words(), cnt = S.mode === 'time' ? Math.max(160, S.n * 3) : S.n, w: string[] = [];
+    const list = o.words || L().words(), cnt = S.mode === 'time' ? Math.max(160, S.n * 3) : S.n, w: string[] = [];
     let cap = true;
     while (w.length < cnt) {
       let x = pick(list); if (x === w[w.length - 1]) continue;
@@ -124,11 +125,19 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: string
     r('run').hidden = true; const res = r('res'); res.hidden = false;
     res.innerHTML = `<div class="big"><b>${wpm}</b><span>wpm</span></div>
     <div class="stats"><div>accuracy<b>${acc}%</b></div><div>raw<b>${raw}</b></div><div>words<b>${ok}/${done}</b></div><div>time<b>${Math.round(secs)}s</b></div><div>test<b>${esc(L().label)}</b></div></div>
-    <div class="row"><button class="btn pri" data-a="again">Next test</button><button class="btn" data-a="copy">Copy result</button></div>${adSlot()}`;
+    <div class="row"><button class="btn pri" data-a="again">Next test</button><button class="btn" data-a="share">Share result</button><a class="btn" data-a="wa" target="_blank" rel="noopener">WhatsApp</a></div>${adSlot()}`;
     (res.querySelector('[data-a=again]') as HTMLElement).onclick = reset;
-    (res.querySelector('[data-a=copy]') as HTMLElement).onclick = async (ev) => {
+    const url = `${location.origin}/r?w=${wpm}&a=${acc}&t=${encodeURIComponent(S.lang)}`;
+    const msg = `I typed ${wpm} WPM with ${acc}% accuracy on TypingHero. Can you beat me?`;
+    (res.querySelector('[data-a=wa]') as HTMLAnchorElement).href = 'https://wa.me/?text=' + encodeURIComponent(msg + ' ' + url);
+    (res.querySelector('[data-a=wa]') as HTMLElement).onclick = () => track('result_shared', { wpm, via: 'whatsapp' });
+    (res.querySelector('[data-a=share]') as HTMLElement).onclick = async (ev) => {
       const b = ev.target as HTMLElement;
-      try { await navigator.clipboard.writeText(`I typed ${wpm} wpm with ${acc}% accuracy on TypingHero (${L().label})`); b.textContent = 'Copied'; track('result_copied', { wpm }); } catch { b.textContent = 'Copy blocked'; }
+      try {
+        if (navigator.share) await navigator.share({ title: 'My typing speed', text: msg, url });
+        else { await navigator.clipboard.writeText(msg + ' ' + url); b.textContent = 'Link copied'; }
+        track('result_shared', { wpm, via: navigator.share ? 'native' : 'copy' });
+      } catch { /* user closed the share sheet */ }
     };
     track('test_complete', { lang: S.lang, mode: S.mode, length: S.n, edition: o.india ? 'india' : 'global', wpm, accuracy: acc, raw });
     fillAds(res); adBreak('typing-test-complete');
@@ -150,8 +159,19 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: string
     if (i >= 0) root.querySelector('#kshift')?.classList.add('hl');
   }
   r('restart').onclick = (e) => { (e.currentTarget as HTMLElement).blur(); reset(); };
+  // Mobile: a hidden input opens the on-screen keyboard; its input events feed the same handler.
+  const mob = r('mobin') as HTMLInputElement;
+  const fake = (k: string) => ({ key: k, ctrlKey: false, metaKey: false, altKey: false, preventDefault() {} }) as any;
+  r('words').addEventListener('click', () => mob.focus({ preventScroll: true }));
+  r('hi').addEventListener('click', () => mob.focus({ preventScroll: true }));
+  mob.addEventListener('beforeinput', (e: InputEvent) => {
+    if (e.inputType === 'deleteContentBackward') { e.preventDefault(); key(fake('Backspace')); return; }
+    if (e.data) { e.preventDefault(); for (const ch of [...e.data]) key(fake(ch)); }
+  });
+  mob.addEventListener('input', () => { mob.value = ''; });
   const onKey = (e: KeyboardEvent) => {
-    if (e.metaKey || e.altKey || (e.target as HTMLElement).tagName === 'TEXTAREA' || (e.target as HTMLElement).tagName === 'INPUT') return;
+    const tg = e.target as HTMLElement;
+    if (e.metaKey || e.altKey || tg.tagName === 'TEXTAREA' || (tg.tagName === 'INPUT' && tg !== mob)) return;
     if (e.key === 'Tab') { e.preventDefault(); reset(); return; }
     key(e);
   };

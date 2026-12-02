@@ -5,9 +5,10 @@ import { usePathname } from 'next/navigation';
 const I: Record<string, React.ReactNode> = {
   test: <path d="M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10" />,
   shoot: <><circle cx="12" cy="12" r="8" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /><circle cx="12" cy="12" r="1.5" /></>,
+  learn: <><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z" /><path d="M20 5h-6a3 3 0 0 0-3 3" /><path d="M20 5v13h-6" /></>,
   exam: <><path d="M8 4h8v3H8z" /><path d="M6 6H5v15h14V6h-1" /><path d="M9 13l2 2 4-4" /></>,
 };
-const icon = (h: string) => (h.includes('shooter') ? 'shoot' : h.includes('exam') ? 'exam' : 'test');
+const icon = (h: string) => (h.includes('shooter') ? 'shoot' : h.includes('exam') ? 'exam' : h.includes('learn') ? 'learn' : 'test');
 
 export default function Nav({ links }: { links: string[][] }) {
   const p = usePathname();

@@ -94,3 +94,10 @@ footer.foot a{text-decoration:none}
 nav.main a:has(.try){color:var(--acc)}
 @keyframes tryp{50%{transform:translateY(-2px);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}}
 .kdhint{font:14px "JetBrains Mono",monospace;color:var(--dim);margin:2px 0 8px;letter-spacing:.04em}.kdhint .c{color:var(--ok)}.kdhint .x{color:var(--err)}.kdhint .dim{opacity:.8}
+.mobin{position:fixed;left:-9999px;top:40%;width:1px;height:1px;opacity:0;font-size:16px}
+.touch{display:none}@media(hover:none) and (pointer:coarse){.touch{display:inline}.desk{display:none}}
+a.btn{display:inline-flex;align-items:center;color:inherit}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:8px 0 40px}
+.lessons a{display:block;background:var(--panel);border-radius:12px;padding:18px;text-decoration:none}
+.lessons a:hover{outline:2px solid var(--acc)}.lessons b{display:block;color:var(--acc);font-size:13px}.lessons span{font:700 18px "Outfit";display:block;margin:4px 0}.lessons small{color:var(--dim)}
+.share{text-align:center;padding:8vh 0}.share .big{justify-content:center}
