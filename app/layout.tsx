@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
+import localFont from 'next/font/local';
 import './globals.css';
 import { SITE } from '@/lib/data';
 import { Analytics } from '@vercel/analytics/next';
@@ -15,6 +17,21 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: '#1d2027', width: 'device-width', initialScale: 1 };
 
+const mono = localFont({ variable: '--font-mono', display: 'swap', fallback: ['ui-monospace', 'monospace'], src: [
+  { path: './fonts/jetbrains-mono-latin-400-normal.woff2', weight: '400' },
+  { path: './fonts/jetbrains-mono-latin-ext-400-normal.woff2', weight: '400' },
+  { path: './fonts/jetbrains-mono-latin-600-normal.woff2', weight: '600' },
+  { path: './fonts/jetbrains-mono-latin-700-normal.woff2', weight: '700' },
+] });
+const sans = localFont({ variable: '--font-sans', display: 'swap', fallback: ['system-ui', 'sans-serif'], src: [
+  { path: './fonts/outfit-latin-500-normal.woff2', weight: '500' },
+  { path: './fonts/outfit-latin-700-normal.woff2', weight: '700' },
+] });
+const deva = localFont({ variable: '--font-deva', display: 'swap', preload: false, fallback: ['sans-serif'], src: [
+  { path: './fonts/noto-sans-devanagari-devanagari-400-normal.woff2', weight: '400' },
+  { path: './fonts/noto-sans-devanagari-devanagari-600-normal.woff2', weight: '600' },
+  { path: './fonts/noto-sans-devanagari-devanagari-700-normal.woff2', weight: '700' },
+] });
 const GA = process.env.NEXT_PUBLIC_GA_ID; // G-XXXXXXX
 const GTM = process.env.NEXT_PUBLIC_GTM_ID; // GTM-XXXXXXX (Google tag container from GA4 setup)
 const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID; // Microsoft Clarity project id
@@ -22,12 +39,9 @@ const ADS = process.env.NEXT_PUBLIC_ADSENSE_CLIENT; // e.g. ca-pub-XXXX, set in 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${mono.variable} ${sans.variable} ${deva.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('th-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}" }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Outfit:wght@500;700&display=swap" rel="stylesheet" />
         {GTM && !GA && (
           <>
             <script dangerouslySetInnerHTML={{ __html: "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());" }} />
@@ -36,12 +50,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
         {GA && (
           <>
-            <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA}`} />
-            <script dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}if(location.hostname==='typinghero.co'){gtag('js',new Date());gtag('config','${GA}');}` }} />
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA}`} strategy="afterInteractive" />
+            <Script id="ga" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}if(location.hostname==='typinghero.co'){gtag('js',new Date());gtag('config','${GA}');}` }} />
           </>
         )}
         {CLARITY && (
-          <script dangerouslySetInnerHTML={{ __html: `if(location.hostname==='typinghero.co')(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","${CLARITY}");` }} />
+          <Script id="clarity" strategy="lazyOnload" dangerouslySetInnerHTML={{ __html: `if(location.hostname==='typinghero.co')(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","${CLARITY}");` }} />
         )}
         {ADS && (
           <>

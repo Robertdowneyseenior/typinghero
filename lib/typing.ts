@@ -56,7 +56,7 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: string
     const kd = L().input === 'krutidev';
     T = { words: w, tg: w.map((x) => (kd ? fromUnicode(x) : x)), typed: [''], wi: 0, start: 0, keys: 0, good: 0, iv: 0, done: false };
     const c = r('words'); c.className = 'words' + (wordLevel() ? ' hi' : '');
-    c.innerHTML = w.map((_, i) => `<span class="w" id="w${i}"></span>`).join(''); c.scrollTop = 0;
+    c.innerHTML = w.map((_, i) => `<span class="w" id="w${i}"></span>`).join(''); c.scrollTop = 0; lastTop = -1;
     w.forEach((_, i) => upd(i));
     r('hi').hidden = !wordLevel(); r('kb').hidden = L().input !== 'inscript'; r('kdhint').hidden = !kd;
     r('run').hidden = false; r('res').hidden = true;
@@ -76,8 +76,10 @@ export function initTyping(root: HTMLElement, o: { india: boolean; lang?: string
     if (wordLevel()) { el.textContent = T.words[i]; el.className = 'w' + (i < T.wi ? (t === g ? ' c' : ' x') : i === T.wi ? ' cur' + (g.startsWith(t) ? '' : ' xcur') : ''); }
     else { el.innerHTML = wordHTML(i); el.className = 'w' + (i < T.wi && t !== g ? ' bad' : ''); }
   }
+  let lastTop = -1;
   function scroll() {
     const c = r('words'), el = W(T.wi); if (!el) return;
+    if (el.offsetTop === lastTop) return; lastTop = el.offsetTop;
     const gap = parseFloat(getComputedStyle(c).rowGap) || 0;
     c.scrollTop = Math.max(0, el.offsetTop - (c.firstElementChild as HTMLElement).offsetTop - el.offsetHeight - gap);
   }

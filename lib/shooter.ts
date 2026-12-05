@@ -24,7 +24,8 @@ export function initShooter(root: HTMLElement, o: { india: boolean }) {
   // Resolve theme colours (light-dark() vars) to real rgb values the canvas understands.
   const probe = document.createElement('span'); probe.style.display = 'none'; root.appendChild(probe);
   const css = (v: string) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
-  const font = () => (lang === 'hi' ? '700 22px "Noto Sans Devanagari",sans-serif' : '700 20px "JetBrains Mono",monospace');
+  const fam = (v: string, f: string) => (getComputedStyle(document.documentElement).getPropertyValue(v).trim() || f);
+  const font = () => (lang === 'hi' ? `700 22px ${fam('--font-deva', '"Noto Sans Devanagari"')},sans-serif` : `700 20px ${fam('--font-mono', '"JetBrains Mono"')},monospace`);
   function overlay(html: string) {
     const ov = r('ov'); ov.hidden = !html; ov.innerHTML = html || '';
     const b = ov.querySelector('button') as HTMLElement; if (b) b.onclick = start;
@@ -73,7 +74,7 @@ export function initShooter(root: HTMLElement, o: { india: boolean }) {
       if (on && G.buf) { ctx.fillStyle = acc; ctx.fillRect(w.x, w.y + 12, (w.w * [...G.buf].length) / [...w.t].length, 3); }
     }
     for (const p of G.parts) { ctx.fillStyle = acc; ctx.globalAlpha = p.l * 2; ctx.fillRect(p.x, p.y, 3, 3); }
-    ctx.globalAlpha = 1; ctx.font = '600 15px "JetBrains Mono",monospace'; ctx.textBaseline = 'top';
+    ctx.globalAlpha = 1; ctx.font = `600 15px ${fam('--font-mono', '"JetBrains Mono"')},monospace`; ctx.textBaseline = 'top';
     ctx.fillStyle = ink; ctx.fillText(String(G.score), 16, 14); ctx.fillStyle = dim; ctx.fillText(`level ${G.lvl}`, 16, 34);
     for (let i = 0; i < 3; i++) { ctx.fillStyle = i < G.lives ? err : dim; ctx.beginPath(); ctx.arc(W - 22 - i * 18, 22, 5, 0, 7); ctx.fill(); }
     if (G.flash) { ctx.strokeStyle = err; ctx.globalAlpha = G.flash * 2; ctx.lineWidth = 6; ctx.strokeRect(0, 0, W, H); ctx.globalAlpha = 1; }
